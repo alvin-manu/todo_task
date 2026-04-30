@@ -1,6 +1,4 @@
 const modal = document.getElementById('todoModal');
-const taskInput = document.getElementById('taskInput')
-
 const title = document.getElementById('taskInput');
 const desc = document.getElementById('taskDescription');
 const priority = document.getElementById('taskPriority');
@@ -23,13 +21,14 @@ function toggleModal() {
     modal.classList.toggle('hidden');
 
     if (!modal.classList.contains('hidden')) {
-        taskInput.value = '';
+        title.value = '';
+        desc.value ="";
     }
 }
 
 function addTask() {
 
-    if (!title.value || !date.value) {
+    if (!title.value || !date.value || !time.value || !desc.value) {
         alert("Please enter at least a Task Name and Date.");
         return;
     }
@@ -57,6 +56,10 @@ function saveTodo() {
 function renderTodos() {
 
     container.innerHTML = '';
+    if(todos.length ===0){
+        container.innerHTML = `<p class ="text-red-600 text-center text-md">Currently no Todos to do</p>`;
+        return
+    }
 
     todos.forEach(task => {
         const priorityColors = {
@@ -94,6 +97,10 @@ function renderTodos() {
                         </span>
 
                         <div class="flex -space-x-2">
+
+                        <button onclick="deleteTask(${task.id})" class="text-slate-300 hover:text-red-500 transition-colors me-4">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
                             <span class="text-sm font-medium text-${accentColor} flex items-center gap-1.5">
                                 <span class="w-1 h-1 bg-slate-300 rounded-full"></span> ${task.priority}
                             </span>
@@ -107,12 +114,20 @@ function renderTodos() {
 }
 
 function toggleComplete(id) {
-    todos = todos.map(task => 
+    todos = todos.map(task =>
         task.id === id ? { ...task, completed: !task.completed } : task
     );
     saveTodo();
-    renderTodos()
+    renderTodos();
 
+}
+
+function deleteTask(id) {
+    if (confirm("Delete this task?")) {
+        todos = todos.filter(task => task.id !== id);
+        saveTodo();
+        renderTodos()
+    }
 }
 
 window.addEventListener('DOMContentLoaded', renderTodos);
