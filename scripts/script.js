@@ -68,7 +68,6 @@ function renderTodos() {
         const accentColor = priorityColors[task.priority] || 'bg-slate-400';
 
         const taskHTML = `
-
             <div
                 class="relative overflow-hidden bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex">
                 <div class="w-1.5 bg-${accentColor}"></div>
@@ -81,7 +80,7 @@ function renderTodos() {
                             <p class="text-slate-400 dark:text-slate-500 text-sm mt-1">${task.desc}</p>
                         </div>
 
-                        <div >
+                        <div onclick="toggleComplete(${task.id})" >
                         ${task.completed ? '<i class="fa-solid fa-circle-check text-2xl lg:text-3xl text-blue-500 "></i>' : '<i class="fa-regular fa-circle text-green-600 text-2xl lg:text-3xl"></i>'}
                              
                         </div>
@@ -105,6 +104,15 @@ function renderTodos() {
         `;
         container.innerHTML += taskHTML;
     });
+}
+
+function toggleComplete(id) {
+    todos = todos.map(task => 
+        task.id === id ? { ...task, completed: !task.completed } : task
+    );
+    saveTodo();
+    renderTodos()
+
 }
 
 window.addEventListener('DOMContentLoaded', renderTodos);
