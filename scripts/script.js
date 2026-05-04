@@ -8,6 +8,9 @@ const container = document.getElementById('todoContainer');
 
 let todos = JSON.parse(localStorage.getItem('myTodos')) || [];
 
+let isEditing = false;
+let editId = null;
+
 
 function toggleDarkMode() {
     if (document.documentElement.classList.contains('dark')) {
@@ -22,7 +25,9 @@ function toggleModal() {
 
     if (!modal.classList.contains('hidden')) {
         title.value = '';
-        desc.value ="";
+        desc.value = "";
+        date.value = "";
+        time.value = "";
     }
 }
 
@@ -33,17 +38,31 @@ function addTask() {
         return;
     }
 
-    const newTask = {
-        id: Date.now(),
-        title: title.value,
-        desc: desc.value,
-        priority: priority.value,
-        date: date.value,
-        time: time.value,
-        completed: false
-    };
+    if (isEditing) {
 
-    todos.push(newTask);
+        todos = todos.map(task =>
+            task.id === editId
+                ? { ...task, title: title.value, desc: desc.value, priority: priority.value, date: date.value, time: time.value }
+                : task
+        );
+
+        isEditing = false;
+        editId = null;
+    } else {
+
+        const newTask = {
+            id: Date.now(),
+            title: title.value,
+            desc: desc.value,
+            priority: priority.value,
+            date: date.value,
+            time: time.value,
+            completed: false
+        };
+
+        todos.push(newTask);
+    }
+
     saveTodo();
     toggleModal();
     renderTodos()
@@ -56,7 +75,7 @@ function saveTodo() {
 function renderTodos() {
 
     container.innerHTML = '';
-    if(todos.length ===0){
+    if (todos.length === 0) {
         container.innerHTML = `<p class ="text-red-600 text-center text-md">Currently no Todos to do</p>`;
         return
     }
@@ -83,7 +102,7 @@ function renderTodos() {
                             <p class="text-slate-400 dark:text-slate-500 text-sm mt-1">${task.desc}</p>
                         </div>
 
-                        <div onclick="toggleComplete(${task.id})" >
+                        <div onclick="toggleComplete(${task.id})" class ="cursor-pointer" >
                         ${task.completed ? '<i class="fa-solid fa-circle-check text-2xl lg:text-3xl text-blue-500 "></i>' : '<i class="fa-regular fa-circle text-green-600 text-2xl lg:text-3xl"></i>'}
                              
                         </div>
@@ -97,10 +116,17 @@ function renderTodos() {
                         </span>
 
                         <div class="flex -space-x-2">
+                        <div class="flex -space-x-2 me-4">
+                         <button onclick="editTodos(${task.id})" class="text-slate-400 dark:text-slate-300 hover:text-red-500 transition-colors me-4">
+                                <i class="fa-solid fa-pencil"></i>
+                            </button>
 
-                        <button onclick="deleteTask(${task.id})" class="text-slate-300 hover:text-red-500 transition-colors me-4">
+                        <button onclick="deleteTask(${task.id})" class="text-slate-400 dark:text-slate-300 hover:text-red-500 transition-colors me-4">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
+                         
+
+                            </div>
                             <span class="text-sm font-medium text-${accentColor} flex items-center gap-1.5">
                                 <span class="w-1 h-1 bg-slate-300 rounded-full"></span> ${task.priority}
                             </span>
@@ -128,6 +154,22 @@ function deleteTask(id) {
         saveTodo();
         renderTodos()
     }
+}
+
+function editTodos(id) {
+
+    isEditing = true;
+    editId = id;
+
+    const task = todos.find(item => item.id === id)
+
+    title.value = task.title
+    desc.value = task.desc
+    priority.value = task.priority
+    time.value = task.time
+    date.value = task.date
+
+    modal.classList.toggle('hidden');
 }
 
 window.addEventListener('DOMContentLoaded', renderTodos);
