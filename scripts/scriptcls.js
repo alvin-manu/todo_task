@@ -38,21 +38,34 @@ class todoApp {
             return;
         }
 
-        const newTask = {
-            id: Date.now(),
-            title: this.title.value,
-            desc: this.desc.value,
-            priority: this.priority.value,
-            date: this.date.value,
-            time: this.time.value,
-            completed: false
-        };
+        if (this.isEditing) {
 
-        this.todos.push(newTask);
+            this.todos = this.todos.map(task =>
+                task.id === this.editId
+                    ? { ...task, title: this.title.value, desc: this.desc.value, priority: this.priority.value, date: this.date.value, time: this.time.value }
+                    : task
+            );
+
+            this.isEditing = false;
+            this.editId = null;
+        } else {
+
+            const newTask = {
+                id: Date.now(),
+                title: this.title.value,
+                desc: this.desc.value,
+                priority: this.priority.value,
+                date: this.date.value,
+                time: this.time.value,
+                completed: false
+            };
+
+            this.todos.push(newTask);
+        }
 
         this.saveTodo();
         this.toggleModal();
-        renderTodos()
+        this.renderTodos()
     }
 
     renderTodos() {
@@ -84,7 +97,7 @@ class todoApp {
                             <p class="text-slate-400 dark:text-slate-500 text-sm mt-1">${task.desc}</p>
                         </div>
 
-                        <div onclick="toggleComplete(${task.id})" class ="cursor-pointer" >
+                        <div onclick="app.toggleComplete(${task.id})" class ="cursor-pointer" >
                         ${task.completed ? '<i class="fa-solid fa-circle-check text-2xl lg:text-3xl text-blue-500 "></i>' : '<i class="fa-regular fa-circle text-green-600 text-2xl lg:text-3xl"></i>'}
                              
                         </div>
@@ -99,11 +112,11 @@ class todoApp {
 
                         <div class="flex -space-x-2">
                         <div class="flex -space-x-2 me-4">
-                         <button onclick="editTodos(${task.id})" class="text-slate-400 dark:text-slate-300 hover:text-red-500 transition-colors me-4">
+                         <button onclick="app.editTodos(${task.id})" class="text-slate-400 dark:text-slate-300 hover:text-red-500 transition-colors me-4">
                                 <i class="fa-solid fa-pencil"></i>
                             </button>
 
-                        <button onclick="deleteTask(${task.id})" class="text-slate-400 dark:text-slate-300 hover:text-red-500 transition-colors me-4">
+                        <button onclick="app.deleteTask(${task.id})" class="text-slate-400 dark:text-slate-300 hover:text-red-500 transition-colors me-4">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
                          
@@ -119,6 +132,30 @@ class todoApp {
         `;
             this.container.innerHTML += taskHTML;
         });
+    }
+
+    deleteTask(id) {
+        if (confirm("Delete this task?")) {
+            this.todos = this.todos.filter(task => task.id !== id);
+            this.saveTodo();
+            this.renderTodos()
+        }
+    }
+
+    editTodos(id) {
+
+        this.isEditing = true;
+        this.editId = id;
+
+        const task = this.todos.find(item => item.id === id)
+
+        this.title.value = task.title
+        this.desc.value = task.desc
+        this.priority.value = task.priority
+        this.time.value = task.time
+        this.date.value = task.date
+
+        this.modal.classList.toggle('hidden');
     }
 
 }
