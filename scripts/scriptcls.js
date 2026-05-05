@@ -16,6 +16,14 @@ class todoApp {
 
     }
 
+    toggleDarkMode() {
+        if (document.documentElement.classList.contains('dark')) {
+            document.documentElement.classList.remove('dark');
+        } else {
+            document.documentElement.classList.add('dark');
+        }
+    }
+
 
     toggleModal() {
         this.modal.classList.toggle('hidden');
@@ -156,6 +164,14 @@ class todoApp {
         this.date.value = task.date
 
         this.modal.classList.toggle('hidden');
+    }
+
+    toggleComplete(id) {
+        this.todos = this.todos.map(task =>
+            task.id === id ? { ...task, completed: !task.completed } : task
+        );
+        this.saveTodo();
+        this.renderTodos();
     }
 
 }
