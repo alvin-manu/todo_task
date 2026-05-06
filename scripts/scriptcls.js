@@ -112,7 +112,9 @@ class todoApp {
             return
         }
 
-        listToRender.forEach(task => {
+       const sortedList = [...listToRender].sort((a, b) => a.completed - b.completed);
+
+        sortedList.forEach(task => {
             const priorityColors = {
                 urgent: 'red-600',
                 medium: 'yellow-600',
