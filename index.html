@@ -51,19 +51,36 @@
 
     <main class="p-4">
         <!-- create new task button -->
-        <div class="flex justify-end mb-6 max-w-5xl mx-auto mt-4">
+        <div class="flex justify-between mb-6 max-w-5xl mx-auto mt-4">
             <button onclick="app.toggleModal()"
                 class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-medium shadow-lg flex items-center gap-2 transition-all active:scale-95">
 
                 <i class="fa-solid fa-plus text-white"></i>
                 Create Task
             </button>
+
+            <div class="relative">
+                <select id="todoFilter"
+                    class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white hover:bg-gray-50 dark:hover:bg-slate-700 dark:bg-slate-800 text-slate-600 dark:text-slate-300 outline-none focus:ring-2 focus:ring-blue-500 appearance-none shadow-sm transition-all cursor-pointer">
+                    <option value="all">All Tasks</option>
+                    <option value="completed">Completed</option>
+                    <option value="pending">Not Completed</option>
+                    <option value="urgent">Urgent Priority</option>
+                    <option value="medium">Medium Priority</option>
+                    <option value="low">Low Priority</option>
+                    <option value="today">Due Today</option>
+                </select>
+                <!-- Custom Arrow Icon -->
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-400">
+                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                </div>
+            </div>
         </div>
 
         <!-- tasks  -->
 
         <div class="max-w-5xl mx-auto space-y-4" id="todoContainer">
-            
+
         </div>
 
     </main>
