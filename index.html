@@ -60,8 +60,8 @@
             </button>
 
             <div class="relative">
-                <select id="todoFilter"
-                    class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white hover:bg-gray-50 dark:hover:bg-slate-700 dark:bg-slate-800 text-slate-600 dark:text-slate-300 outline-none focus:ring-2 focus:ring-blue-500 appearance-none shadow-sm transition-all cursor-pointer">
+                <select id="todoFilter" onchange="app.filterTodoItems()"
+                    class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white hover:bg-gray-50 dark:hover:bg-slate-700 dark:bg-slate-800 text-slate-600 dark:text-slate-300 outline-none focus:ring-2 focus:ring-blue-500 shadow-sm transition-all cursor-pointer appearance-none">
                     <option value="all">All Tasks</option>
                     <option value="completed">Completed</option>
                     <option value="pending">Not Completed</option>
@@ -70,8 +70,8 @@
                     <option value="low">Low Priority</option>
                     <option value="today">Due Today</option>
                 </select>
-                <!-- Custom Arrow Icon -->
-                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-400">
+
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-400">
                     <i class="fa-solid fa-chevron-down text-xs"></i>
                 </div>
             </div>

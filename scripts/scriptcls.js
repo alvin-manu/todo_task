@@ -12,6 +12,8 @@ class todoApp {
         this.isEditing = false;
         this.editId = null;
 
+        this.filterSelect = document.getElementById('todoFilter');
+
         this.renderTodos()
 
     }
@@ -76,14 +78,41 @@ class todoApp {
         this.renderTodos()
     }
 
-    renderTodos() {
+    filterTodoItems(){
+
+        const filterValue = this.filterSelect.value;
+        const today = new Date().toISOString().split('T')[0];
+        let filteredList = this.todos;
+
+        switch(filterValue){
+         case 'completed':
+                filteredList = this.todos.filter(t => t.completed);
+                break;
+            case 'pending':
+                filteredList = this.todos.filter(t => t.completed === false);
+                break;
+            case 'urgent':
+            case 'medium':
+            case 'low':
+                filteredList = this.todos.filter(t => t.priority === filterValue);
+                break;
+            case 'today':
+                filteredList = this.todos.filter(t => t.date === today);
+                break;
+            default:
+                filteredList = this.todos; 
+        }
+        this.renderTodos(filteredList);
+    }
+
+    renderTodos(listToRender = this.todos) {
         this.container.innerHTML = '';
-        if (this.todos.length === 0) {
+        if (listToRender.length === 0) {
             this.container.innerHTML = `<p class ="text-red-600 text-center text-md">Currently no Todos to do</p>`;
             return
         }
 
-        this.todos.forEach(task => {
+        listToRender.forEach(task => {
             const priorityColors = {
                 urgent: 'red-600',
                 medium: 'yellow-600',
@@ -102,7 +131,7 @@ class todoApp {
                         <div>
                             <h3 class="text-lg font-bold ${task.completed ? 'text-slate-400 line-through decoration-2' : 'text-slate-800 dark:text-white'}">
                                 ${task.title}</h3>
-                            <p class="text-slate-400 dark:text-slate-500 text-sm mt-1">${task.desc}</p>
+                            <p class="text-slate-600 dark:text-slate-500 text-sm mt-1">${task.desc}</p>
                         </div>
 
                         <div onclick="app.toggleComplete(${task.id})" class ="cursor-pointer" >
@@ -173,7 +202,7 @@ class todoApp {
         this.saveTodo();
         this.renderTodos();
     }
-
+    
 }
 
 const app = new todoApp()
