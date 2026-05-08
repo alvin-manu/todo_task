@@ -1,3 +1,15 @@
+class todoTask {
+    constructor(title, desc, priority, date, time, id = Date.now(), completed = false) {
+        this.id = id;
+        this.title = title;
+        this.desc = desc;
+        this.priority = priority;
+        this.date = date;
+        this.time = time;
+        this.completed = false;
+    }
+}
+
 class todoApp {
     constructor() {
         this.modal = document.getElementById('todoModal');
@@ -28,6 +40,7 @@ class todoApp {
 
 
     toggleModal() {
+        document.getElementById('modalHeader').innerText = "Create New Task";
         this.modal.classList.toggle('hidden');
         if (!this.modal.classList.contains('hidden')) {
             this.title.value = '';
@@ -60,32 +73,28 @@ class todoApp {
             this.editId = null;
         } else {
 
-            const newTask = {
-                id: Date.now(),
-                title: this.title.value,
-                desc: this.desc.value,
-                priority: this.priority.value,
-                date: this.date.value,
-                time: this.time.value,
-                completed: false
-            };
-
-            this.todos.push(newTask);
+            this.createTodo(this.title.value, this.desc.value, this.priority.value, this.date.value, this.time.value)
         }
+
 
         this.saveTodo();
         this.toggleModal();
         this.renderTodos()
     }
 
-    filterTodoItems(){
+    createTodo(title, desc, priority, date, time) {
+        const newTodo = new todoTask(title, desc, priority, date, time);
+        this.todos.push(newTodo);
+    }
+
+    filterTodoItems() {
 
         const filterValue = this.filterSelect.value;
         const today = new Date().toISOString().split('T')[0];
         let filteredList = this.todos;
 
-        switch(filterValue){
-         case 'completed':
+        switch (filterValue) {
+            case 'completed':
                 filteredList = this.todos.filter(t => t.completed);
                 break;
             case 'pending':
@@ -100,7 +109,7 @@ class todoApp {
                 filteredList = this.todos.filter(t => t.date === today);
                 break;
             default:
-                filteredList = this.todos; 
+                filteredList = this.todos;
         }
         this.renderTodos(filteredList);
     }
@@ -112,7 +121,7 @@ class todoApp {
             return
         }
 
-       const sortedList = [...listToRender].sort((a, b) => a.completed - b.completed);
+        const sortedList = [...listToRender].sort((a, b) => a.completed - b.completed);
 
         sortedList.forEach(task => {
             const priorityColors = {
@@ -182,6 +191,7 @@ class todoApp {
     }
 
     editTodos(id) {
+        document.getElementById('modalHeader').innerText = "Edit Task";
 
         this.isEditing = true;
         this.editId = id;
@@ -204,7 +214,7 @@ class todoApp {
         this.saveTodo();
         this.renderTodos();
     }
-    
+
 }
 
 const app = new todoApp()
