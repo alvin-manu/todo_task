@@ -79,7 +79,7 @@ class todoApp {
 
         this.saveTodo();
         this.toggleModal();
-        this.renderTodos()
+        this.filterTodoItems()
     }
 
     createTodo(title, desc, priority, date, time) {
@@ -130,11 +130,11 @@ class todoApp {
                 low: 'green-400'
             };
 
-            const accentColor = priorityColors[task.priority] || 'bg-slate-400';
+            const accentColor = priorityColors[task.priority] || 'slate-400';
 
             const taskHTML = `
             <div
-                class="relative overflow-hidden bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex">
+                class="relative overflow-hidden animate-task bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex hover:shadow-md dark:hover:shadow-slate-600">
                 <div class="w-1.5 bg-${accentColor}"></div>
 
                 <div class="flex-1 p-5">
@@ -142,7 +142,7 @@ class todoApp {
                         <div>
                             <h3 class="text-lg font-bold ${task.completed ? 'text-slate-400 line-through decoration-2' : 'text-slate-800 dark:text-white'}">
                                 ${task.title}</h3>
-                            <p class="text-slate-600 dark:text-slate-500 text-sm mt-1">${task.desc}</p>
+                            <p class="text-slate-600 dark:text-slate-300 text-sm mt-1">${task.desc}</p>
                         </div>
 
                         <div onclick="app.toggleComplete(${task.id})" class ="cursor-pointer" >
@@ -186,7 +186,7 @@ class todoApp {
         if (confirm("Delete this task?")) {
             this.todos = this.todos.filter(task => task.id !== id);
             this.saveTodo();
-            this.renderTodos()
+            this.filterTodoItems()
         }
     }
 
@@ -212,7 +212,7 @@ class todoApp {
             task.id === id ? { ...task, completed: !task.completed } : task
         );
         this.saveTodo();
-        this.renderTodos();
+        this.filterTodoItems();
     }
 
 }
