@@ -1,7 +1,7 @@
 class todoTask {
-    constructor(title, desc, priority, date, time, id = Date.now(), completed = false) {
+    constructor(todo, desc, priority, date, time, id = Date.now(), completed = false) {
         this.id = id;
-        this.title = title;
+        this.todo = todo;
         this.desc = desc;
         this.priority = priority;
         this.date = date;
@@ -13,20 +13,18 @@ class todoTask {
 class todoApp {
     constructor() {
         this.modal = document.getElementById('todoModal');
-        this.title = document.getElementById('taskInput');
+        this.todo = document.getElementById('taskInput');
         this.desc = document.getElementById('taskDescription');
         this.priority = document.getElementById('taskPriority');
         this.date = document.getElementById('taskDate');
         this.time = document.getElementById('taskTime');
         this.container = document.getElementById('todoContainer');
 
-        this.todos = JSON.parse(localStorage.getItem('myTodos')) || [];
+        this.todos = [];
         this.isEditing = false;
         this.editId = null;
 
         this.filterSelect = document.getElementById('todoFilter');
-
-        this.renderTodos()
 
     }
 
@@ -43,7 +41,7 @@ class todoApp {
         document.getElementById('modalHeader').innerText = "Create New Task";
         this.modal.classList.toggle('hidden');
         if (!this.modal.classList.contains('hidden')) {
-            this.title.value = '';
+            this.todo.value = '';
             this.desc.value = "";
             this.date.value = "";
             this.time.value = "";
@@ -56,7 +54,7 @@ class todoApp {
 
     addTask() {
 
-        if (!this.title.value || !this.date.value || !this.time.value || !this.desc.value) {
+        if (!this.todo.value || !this.date.value || !this.time.value ) {
             alert("Please enter at least a Task Name and Date.");
             return;
         }
@@ -65,7 +63,7 @@ class todoApp {
 
             this.todos = this.todos.map(task =>
                 task.id === this.editId
-                    ? { ...task, title: this.title.value, desc: this.desc.value, priority: this.priority.value, date: this.date.value, time: this.time.value }
+                    ? { ...task, todo: this.todo.value, desc: this.desc.value, priority: this.priority.value, date: this.date.value, time: this.time.value }
                     : task
             );
 
@@ -73,7 +71,7 @@ class todoApp {
             this.editId = null;
         } else {
 
-            this.createTodo(this.title.value, this.desc.value, this.priority.value, this.date.value, this.time.value)
+            this.createTodo(this.todo.value, this.desc.value, this.priority.value, this.date.value, this.time.value)
         }
 
 
@@ -82,8 +80,8 @@ class todoApp {
         this.filterTodoItems()
     }
 
-    createTodo(title, desc, priority, date, time) {
-        const newTodo = new todoTask(title, desc, priority, date, time);
+    createTodo(todo, desc, priority, date, time) {
+        const newTodo = new todoTask(todo, desc, priority, date, time);
         this.todos.push(newTodo);
     }
 
@@ -141,8 +139,8 @@ class todoApp {
                     <div class="flex justify-between items-start">
                         <div>
                             <h3 class="text-lg font-bold ${task.completed ? 'text-slate-400 line-through decoration-2' : 'text-slate-800 dark:text-white'}">
-                                ${task.title}</h3>
-                            <p class="text-slate-600 dark:text-slate-300 text-sm mt-1">${task.desc}</p>
+                                ${task.todo}</h3>
+                            <p class="text-slate-600 dark:text-slate-300 text-sm mt-1">${task.desc ? task.desc : ""}</p>
                         </div>
 
                         <div onclick="app.toggleComplete(${task.id})" class ="cursor-pointer" >
@@ -198,8 +196,8 @@ class todoApp {
 
         const task = this.todos.find(item => item.id === id)
 
-        this.title.value = task.title
-        this.desc.value = task.desc
+        this.todo.value = task.todo
+        this.desc.value = task.desc ? task.desc : ""
         this.priority.value = task.priority
         this.time.value = task.time
         this.date.value = task.date
@@ -215,6 +213,49 @@ class todoApp {
         this.filterTodoItems();
     }
 
+    getRandomDateNext5Days() {
+        const now = new Date();
+        const fiveDaysInMs = 5 * 24 * 60 * 60 * 1000;
+        const randomDateTime = new Date(now.getTime() + Math.random() * fiveDaysInMs);
+
+        const isoString = randomDateTime.toISOString();
+
+        const datePart = isoString.split('T')[0];
+        const timePart = isoString.split('T')[1].slice(0, 5);
+
+        return {
+            date: datePart,
+            time: timePart
+        };
+    }
+
+    async getTodos() {
+        try {
+            const data = await fetch('https://dummyjson.com/todos')
+            const res = await data.json()
+            const todolist = res.todos
+
+            this.todos = todolist.map(todo => {
+                const result = this.getRandomDateNext5Days();
+                const priorities = ["low", "medium", "urgent"];
+                const randomPriority = priorities[Math.floor(Math.random() * priorities.length)];
+
+                return {
+                    ...todo,
+                    time: result.time,
+                    date: result.date,
+                    priority: randomPriority
+                }
+            })
+
+            this.renderTodos()
+
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
 }
 
 const app = new todoApp()
+app.getTodos()
