@@ -28,6 +28,17 @@ class todoApp {
 
     }
 
+    init() {
+        this.todos = JSON.parse(sessionStorage.getItem('myTodos')) || [];
+
+        if (this.todos.length === 0) {
+            this.getTodos()
+        } else {
+            this.renderTodos()
+        }
+
+    }
+
     toggleDarkMode() {
         if (document.documentElement.classList.contains('dark')) {
             document.documentElement.classList.remove('dark');
@@ -49,12 +60,12 @@ class todoApp {
     }
 
     saveTodo() {
-        localStorage.setItem('myTodos', JSON.stringify(this.todos));
+        sessionStorage.setItem('myTodos', JSON.stringify(this.todos));
     }
 
-    addTask() {
+    async addTask() {
 
-        if (!this.todo.value || !this.date.value || !this.time.value ) {
+        if (!this.todo.value || !this.date.value || !this.time.value) {
             alert("Please enter at least a Task Name and Date.");
             return;
         }
@@ -67,16 +78,36 @@ class todoApp {
                     : task
             );
 
+            this.toggleModal();
             this.isEditing = false;
             this.editId = null;
         } else {
+            try {
+                const data = await fetch('https://dummyjson.com/todos/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        todo: this.todo.value,
+                        completed: false,
+                        userId: 5,
+                    })
+                })
+                const res = await data.json()
+                console.log(res)
+                this.toggleModal();
 
-            this.createTodo(this.todo.value, this.desc.value, this.priority.value, this.date.value, this.time.value)
+                if (res.ok) {
+                    alert("Todo Task Added Successfully")
+                }
+
+                this.createTodo(this.todo.value, this.desc.value, this.priority.value, this.date.value, this.time.value)
+
+            } catch (error) {
+                console.log(error)
+            }
         }
 
-
         this.saveTodo();
-        this.toggleModal();
         this.filterTodoItems()
     }
 
@@ -180,8 +211,20 @@ class todoApp {
         });
     }
 
-    deleteTask(id) {
+    async deleteTask(id) {
+
         if (confirm("Delete this task?")) {
+
+            try {
+                const res = await fetch(`https://dummyjson.com/todos/${id}`, {
+                    method: 'DELETE',
+                })
+                const data = await res.json()
+                console.log(data)
+            } catch (error) {
+                console.log(error)
+            }
+
             this.todos = this.todos.filter(task => task.id !== id);
             this.saveTodo();
             this.filterTodoItems()
@@ -205,12 +248,31 @@ class todoApp {
         this.modal.classList.toggle('hidden');
     }
 
-    toggleComplete(id) {
+    async toggleComplete(id) {
+
+        try {
+            const todoItem = this.todos.find(task => task.id === id)
+
+            const data = await fetch(`https://dummyjson.com/todos/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    completed: !todoItem.completed,
+                })
+            })
+            const res = await data.json()
+            console.log(res)
+
+        } catch (error) {
+            console.log(error)
+        }
+
         this.todos = this.todos.map(task =>
             task.id === id ? { ...task, completed: !task.completed } : task
         );
         this.saveTodo();
         this.filterTodoItems();
+
     }
 
     getRandomDateNext5Days() {
@@ -258,4 +320,4 @@ class todoApp {
 }
 
 const app = new todoApp()
-app.getTodos()
+app.init()
