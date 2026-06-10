@@ -19,12 +19,15 @@ class todoApp {
         this.date = document.getElementById('taskDate');
         this.time = document.getElementById('taskTime');
         this.container = document.getElementById('todoContainer');
+        this.saveBtn = document.getElementById('save-btn');
 
         this.todos = [];
         this.isEditing = false;
         this.editId = null;
 
         this.filterSelect = document.getElementById('todoFilter');
+        this.saveBtn = document.getElementById('save-btn')
+        this.savingSpinner = document.getElementById('saving-spinner')
 
     }
 
@@ -70,6 +73,9 @@ class todoApp {
             return;
         }
 
+        this.saveBtn.innerText = "Saving...";
+        this.savingSpinner.classList.toggle("hidden")
+
         if (this.isEditing) {
 
             this.todos = this.todos.map(task =>
@@ -82,6 +88,7 @@ class todoApp {
             this.isEditing = false;
             this.editId = null;
         } else {
+
             try {
                 const data = await fetch('https://dummyjson.com/todos/add', {
                     method: 'POST',
@@ -106,6 +113,9 @@ class todoApp {
                 console.log(error)
             }
         }
+
+        this.saveBtn.innerText = "Save Task";
+        this.savingSpinner.classList.toggle("hidden")
 
         this.saveTodo();
         this.filterTodoItems()
@@ -174,10 +184,10 @@ class todoApp {
                             <p class="text-slate-600 dark:text-slate-300 text-sm mt-1">${task.desc ? task.desc : ""}</p>
                         </div>
 
-                        <div onclick="app.toggleComplete(${task.id})" class ="cursor-pointer" >
-                        ${task.completed ? '<i class="fa-solid fa-circle-check text-2xl lg:text-3xl text-blue-500 "></i>' : '<i class="fa-regular fa-circle text-green-600 text-2xl lg:text-3xl"></i>'}
-                             
+                        <div onclick="app.toggleComplete(${task.id})" id ="cursor-pointer-${task.id}" class="cursor-pointer" >
+                        ${task.completed ? '<i class="fa-solid fa-circle-check text-2xl lg:text-3xl text-blue-500"></i>' : '<i class="fa-regular fa-circle text-green-600 text-2xl lg:text-3xl"></i>'}      
                         </div>
+
                     </div>
 
                     <div class="my-4 border-t border-slate-100 dark:border-slate-700"></div>
@@ -249,6 +259,10 @@ class todoApp {
     }
 
     async toggleComplete(id) {
+
+        const cursorPointer = document.getElementById(`cursor-pointer-${id}`)
+
+        cursorPointer.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-2xl lg:text-3xl"></i>'
 
         try {
             const todoItem = this.todos.find(task => task.id === id)
